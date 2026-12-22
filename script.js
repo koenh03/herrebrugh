@@ -72,3 +72,98 @@ setMotion();
 window.addEventListener("resize", resizeCanvas);
 window.addEventListener("resize", setMotion);
 reducedMotion.addEventListener("change", setMotion);
+
+// Keep GitHub projects automatically up to date with fallback descriptions
+const customRepoMetadata = {
+  "spotify-data-analysis": {
+    kicker: "JUPYTER NOTEBOOK · PYTHON",
+    description:
+      "Converts Spotify Extended Streaming History JSON exports into CSVs and generates Wrapped-style listening analytics.",
+  },
+  "rpi-ha-led-screen": {
+    kicker: "PYTHON · RASPBERRY PI",
+    description:
+      "RGB LED matrix controller displaying live Spotify album art and integrating with Home Assistant presence automation.",
+  },
+  herrebrugh: {
+    kicker: "HTML · CSS · JAVASCRIPT",
+    description:
+      "Personal website and online CV built with custom styling and an interactive canvas particle background.",
+  },
+  "s4-personal-koen2312": {
+    kicker: "C++",
+    description:
+      "Semester 4 technical computer science coursework and C++ programming exercises.",
+  },
+  "F1-gamle-tool": {
+    kicker: "PHP",
+    description:
+      "Formula 1 prediction and game web application built with PHP.",
+  },
+  Portfolio: {
+    kicker: "HTML · CSS",
+    description:
+      "Earlier web development portfolio created during software development studies.",
+  },
+};
+
+async function loadGitHubProjects() {
+  const container = document.getElementById("github-projects");
+  if (!container) return;
+
+  try {
+    const response = await fetch(
+      "https://api.github.com/users/koenh03/repos?sort=updated&per_page=12"
+    );
+    if (!response.ok) return;
+
+    const repos = await response.json();
+    const filtered = repos
+      .filter((repo) => !repo.fork && repo.name.toLowerCase() !== "koenh03")
+      .slice(0, 6);
+
+    if (filtered.length === 0) return;
+
+    container.replaceChildren(
+      ...filtered.map((repo) => {
+        const meta = customRepoMetadata[repo.name] || {};
+        const card = document.createElement("a");
+        card.className = "project-card";
+        card.href = repo.html_url;
+        card.target = "_blank";
+        card.rel = "noreferrer";
+
+        const top = document.createElement("div");
+        top.className = "project-card-top";
+
+        const kicker = document.createElement("span");
+        kicker.className = "card-kicker";
+        kicker.textContent = meta.kicker || repo.language || "REPOSITORY";
+
+        const arrow = document.createElement("span");
+        arrow.className = "card-arrow";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "↗";
+
+        top.append(kicker, arrow);
+
+        const title = document.createElement("h3");
+        title.textContent = repo.name;
+
+        const copy = document.createElement("p");
+        copy.className = "section-copy";
+        copy.textContent =
+          meta.description ||
+          repo.description ||
+          "Explore the source code and documentation on GitHub.";
+
+        card.append(top, title, copy);
+        return card;
+      })
+    );
+  } catch {
+    // Keep pre-rendered static project cards if offline or rate-limited
+  }
+}
+
+loadGitHubProjects();
